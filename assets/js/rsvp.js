@@ -30,6 +30,28 @@ var partyEl  = document.getElementById('rsvp-party');
 var guestsEl = document.getElementById('rsvp-guests');
 var successMsg = document.getElementById('rsvp-success-msg');
 var successSub = document.getElementById('rsvp-success-sub');
+var sendState = 'idle'; // idle -> ajax -> confirmed or native; errors return to idle
+
+function restoreSendControls() {
+  sendState = 'idle';
+  submit.disabled = false;
+  submit.removeAttribute('aria-busy');
+  submit.textContent = 'SEND RSVP';
+}
+
+function showUnverifiedReturn() {
+  errorEl.style.display = 'block';
+  errorEl.querySelector('.msg').textContent = "Welcome back. We can't confirm from this page whether your RSVP went through. If you completed the extra step, please check with hello@sarahandalexforever.com before sending again.";
+}
+
+// Only a native CAPTCHA departure needs unlocking on Back. An AJAX request may
+// still be active when restored; never release its duplicate-send guard here.
+window.addEventListener('pageshow', function (event) {
+  if (event.persisted && sendState === 'native') {
+    restoreSendControls();
+    showUnverifiedReturn();
+  }
+});
 
 // One id per submission attempt so a retried send is recognizable as a duplicate in the sheet
 function newSubmissionId() {
@@ -80,21 +102,25 @@ function showSuccess(attending) {
   success.focus();
 }
 
-// Back from Formspree's own captcha page with ?sent=1: record it like an in-page success
-try {
-  if (/[?&]sent=1/.test(location.search)) {
-    var pending = localStorage.getItem('rsvp-pending') || 'yes';
-    localStorage.setItem('rsvp-sent', pending + ':' + Date.now());
-    localStorage.removeItem('rsvp-pending');
-    history.replaceState(null, '', location.pathname);
-  }
-} catch (_) {}
-
-// A reload after a successful send shows the thank-you card again, not a blank form
-try {
-  var sent = localStorage.getItem('rsvp-sent');
-  if (sent) showSuccess(sent.indexOf('no') === 0 ? 'no' : 'yes');
-} catch (_) {}
+// A return URL and a pending attempt are not independent server confirmation.
+// Render recovery and clean only the return flag, regardless of storage access.
+var returnUrl = new URL(location.href);
+var unverifiedReturn = returnUrl.searchParams.getAll('sent').indexOf('1') !== -1;
+if (unverifiedReturn) {
+  showUnverifiedReturn();
+  returnUrl.searchParams.delete('sent');
+  history.replaceState(history.state, '', returnUrl.pathname + returnUrl.search + returnUrl.hash);
+  try { localStorage.removeItem('rsvp-pending'); } catch (_) {}
+} else {
+  // Retain existing saved confirmations; a fresh unverified return never writes one.
+  try {
+    var sent = localStorage.getItem('rsvp-sent');
+    if (sent && /^(yes|no):\d+$/.test(sent)) {
+      sendState = 'confirmed';
+      showSuccess(sent.indexOf('no:') === 0 ? 'no' : 'yes');
+    }
+  } catch (_) {}
+}
 
 // "Send another" starts clean: new id, empty fields, no lingering yes/no
 var again = document.getElementById('rsvp-again');
@@ -114,15 +140,14 @@ if (again) again.addEventListener('click', function (e) {
   errorEl.style.display = 'none';
   success.style.display = 'none';
   form.style.display = '';
-  submit.disabled = false;
-  submit.removeAttribute('aria-busy');
-  submit.textContent = 'SEND RSVP';
+  restoreSendControls();
   var first = document.getElementById('rsvp-name');
   if (first) first.focus();
 });
 
 form.addEventListener('submit', function (e) {
   e.preventDefault();
+  if (sendState !== 'idle') return;
   errorEl.style.display = 'none';
 
   var attending = attendEl ? attendEl.value : '';
@@ -135,6 +160,8 @@ form.addEventListener('submit', function (e) {
     // UX/a11y: shake the toggle container and return focus to the first button
     var toggleContainer = document.querySelector('.yn-toggle');
     if (toggleContainer) {
+      var firstChoice = toggleContainer.querySelector('.yn-btn');
+      if (firstChoice) firstChoice.focus();
       anim(toggleContainer, {
         translateX: [-5, 5, -5, 5, 0],
         duration: 400,
@@ -150,6 +177,7 @@ form.addEventListener('submit', function (e) {
     subjEl.value = 'RSVP: ' + who.trim() + (attending === 'yes' ? ' (attending)' : ' (declining)');
   }
 
+  sendState = 'ajax';
   submit.disabled = true;
   submit.setAttribute('aria-busy', 'true');
   submit.textContent = 'SENDING...';
@@ -164,8 +192,8 @@ form.addEventListener('submit', function (e) {
     headers: { 'Accept': 'application/json' },
     signal: controller.signal
   }).then(function (res) {
-    clearTimeout(timeoutId);
     if (res.ok) {
+      sendState = 'confirmed';
       submit.removeAttribute('aria-busy');
       showSuccess(attending);
       anim('#rsvp-success', {
@@ -178,7 +206,10 @@ form.addEventListener('submit', function (e) {
       try { localStorage.setItem('rsvp-sent', attending + ':' + Date.now()); } catch (_) {}
     } else {
       // Surface Formspree's own reason (422 validation, plan limits) instead of a generic line
-      return res.json().catch(function () { return {}; }).then(function (body) {
+      return res.json().catch(function (err) {
+        if (controller.signal.aborted || err.name === 'AbortError') throw err;
+        return {};
+      }).then(function (body) {
         var detail = '';
         if (body && Array.isArray(body.errors) && body.errors.length && body.errors[0].message) {
           detail = ' (' + body.errors[0].message + ')';
@@ -192,23 +223,23 @@ form.addEventListener('submit', function (e) {
       });
     }
   }).catch(function (err) {
-    clearTimeout(timeoutId);
     if (err.captcha) {
       // Formspree wants its captcha page: let the browser post the same fields the normal way.
-      try { localStorage.setItem('rsvp-pending', attending); } catch (_) {}
+      sendState = 'native';
       submit.textContent = 'ONE MORE STEP...';
       form.submit();
       return;
     }
-    submit.disabled = false;
-    submit.removeAttribute('aria-busy');
-    submit.textContent = 'SEND RSVP';
+    restoreSendControls();
     errorEl.style.display = 'block';
-    if (err.name === 'AbortError') {
+    if (controller.signal.aborted || err.name === 'AbortError') {
       errorEl.querySelector('.msg').textContent = 'That took too long. It may still have gone through, so wait a minute before trying again, or email hello@sarahandalexforever.com.';
     } else {
       errorEl.querySelector('.msg').textContent = 'Something went wrong' + (err.detail || '') + '. Please try again, or email hello@sarahandalexforever.com.';
     }
     errorEl.style.display = 'block';
+  }).finally(function () {
+    // The deadline covers headers AND parsing a potentially stalled error body.
+    clearTimeout(timeoutId);
   });
 });

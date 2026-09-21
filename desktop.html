@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://formspree.io; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://formspree.io; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests;">
   <title>Sarah &amp; Alex · March 6, 2027</title>
   <meta name="description" content="Sarah &amp; Alex are getting married — March 6, 2027 at the Butterfly Pavilion. Our story, wedding details, and RSVP.">
   <meta property="og:type" content="website">
@@ -352,9 +352,16 @@
   <a class="lantern" href="private/" aria-hidden="true" tabindex="-1">&#x1F3EE;</a>
   <a class="view-switch" href="mobile.html">[ mobile view ]</a>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
   <script src="assets/js/stars.js"></script>
   <script>
+    // Preserve incoming context on a manual view switch (including modified clicks).
+    var viewSwitch = document.querySelector('.view-switch');
+    function updateViewSwitch() {
+      viewSwitch.href = 'mobile.html' + location.search + location.hash;
+    }
+    updateViewSwitch();
+    window.addEventListener('hashchange', updateViewSwitch);
+
     // Countdown
     // Cache target timestamp to avoid implicit Date coercion overhead
     // 5 PM Eastern on March 6, 2027 (still standard time, UTC-5). Pinned so a guest in Denver counts to the same instant.
@@ -377,7 +384,11 @@
     }
     var timer = setInterval(tick, 1000);
     tick();
+  </script>
 
+  <!-- Optional animation loads only after the independent countdown has started. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script>
     // Entrance animations
     if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       gsap.from('.sign-board', { opacity:0, y:90,  duration:1.1, ease:'back.out(1.4)', delay:.2  });
