@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/shared.v2.css">
   <style>
     .content {
@@ -60,16 +60,21 @@
 }
 
     .travel-text {
-      font-size: 7px; line-height: 2.4;
-      opacity: .75; letter-spacing: 1px;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 16px; line-height: 1.6;
+      opacity: .9;
     }
 
     .travel-text strong {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
       color: var(--gold);
       opacity: 1;
       font-weight: normal;
       letter-spacing: 2px;
     }
+
+    .travel-text .hl { color: var(--gold); }
 
     .travel-text .stub {
       color: var(--green);
@@ -85,6 +90,7 @@
         inset 2px 2px 0 #000,
         inset -2px -2px 0 #1a1a20;
       padding: 10px 14px;
+      font-family: 'Press Start 2P', monospace;
       letter-spacing: 3px;
       font-size: 9px;
       margin: 8px 0;
@@ -98,13 +104,15 @@
     .rec-list li {
       padding: 14px 0;
       border-bottom: 1px dashed var(--wood-border);
-      font-size: 7px;
-      line-height: 2.2;
-      opacity: .75;
-      letter-spacing: 1px;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 16px;
+      line-height: 1.6;
+      opacity: .9;
     }
     .rec-list li:last-child { border-bottom: none; }
     .rec-list .rec-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
       color: var(--gold);
       letter-spacing: 2px;
       margin-bottom: 6px;
@@ -187,7 +195,7 @@
     <div class="travel-card">
       <h2 class="travel-label">✦ WEATHER NOTE</h2>
       <div class="travel-text">
-        Early March in the Atlanta area runs roughly <strong>40 to 60°F (4 to 16°C)</strong>, often warmer in the daytime and cool in the evening. The venue is indoor and outdoor, so a layer is a good idea even if the daytime forecast looks mild.
+        Early March in the Atlanta area runs roughly <span class="hl">40 to 60°F (4 to 16°C)</span>, often warmer in the daytime and cool in the evening. The venue is indoor and outdoor, so a layer is a good idea even if the daytime forecast looks mild.
       </div>
     </div>
 

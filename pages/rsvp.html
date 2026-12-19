@@ -23,7 +23,7 @@
   <!-- ⚡ Bolt Performance Optimization: Preconnect to fonts.gstatic.com to eliminate network waterfall and improve FCP -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <!-- ⚡ Bolt: Preload anime.js ES module to eliminate network discovery waterfall, improving TTI by ~150ms on mobile -->
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/animejs@4.5.0/+esm" integrity="sha384-REu700nwJgNIV547NgDaeKDmVxMzlP598P0lC+XL37mgIisxyYKwmd7Nvm8JK+Dj" crossorigin="anonymous">
   <link rel="stylesheet" href="../assets/css/shared.v2.css">
@@ -35,8 +35,9 @@
     }
     .rsvp-intro {
       text-align: center;
-      font-size: 7px; line-height: 2.4;
-      opacity: .9; letter-spacing: 1px;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 16px; line-height: 1.6;
+      opacity: .9; text-wrap: balance;
       margin-bottom: 32px;
     }
     @media (max-width: 480px) {
@@ -90,7 +91,7 @@
 
       <div class="pixel-field">
         <div class="pixel-label" id="attendance-label">WILL YOU ATTEND? <span class="req" aria-hidden="true">*</span></div>
-        <div class="yn-toggle" data-toggle="rsvp-attending" role="group" aria-labelledby="attendance-label" aria-required="true" aria-describedby="rsvp-error">
+        <div class="yn-toggle" data-toggle="rsvp-attending" role="group" aria-labelledby="attendance-label" aria-describedby="rsvp-error">
           <button type="button" class="yn-btn yes" data-val="yes" aria-pressed="false">JOYFULLY<br>ATTENDING</button>
           <button type="button" class="yn-btn no" data-val="no" aria-pressed="false">REGRETFULLY<br>DECLINING</button>
         </div>
