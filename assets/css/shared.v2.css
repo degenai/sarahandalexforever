@@ -76,6 +76,18 @@ html, body {
   opacity: 1;
   color: var(--gold);
 }
+/* Wherever the menu wraps, its rows sit far enough apart that the padded hit boxes do not overlap
+   (12px apart they overlapped by 4px). */
+@media (max-width: 900px) { .nav { row-gap: 16px; } }
+/* On a phone the eight links sit in two rows of four, each a 44px-tall target. */
+@media (max-width: 480px) {
+  .nav { gap: 0 10px; padding: 6px 10px; }
+  .nav a {
+    font-size: 10px; letter-spacing: 1px;
+    display: inline-flex; align-items: center;
+    min-height: 44px; padding: 0 2px; margin: 0;
+  }
+}
 
 /* ── Focus states ── */
 a:focus-visible, button:focus-visible {
