@@ -69,6 +69,16 @@ function setAttending(val) {
   if (guestsEl) guestsEl.required = yes;
 }
 
+// A decline sends the attending-only answers blank, whatever was typed before the switch.
+// The keys stay, and the fields keep their text in case the guest switches back before sending.
+// `formdata` fires for the quiet send and for the native fallback alike.
+form.addEventListener('formdata', function (event) {
+  if (!attendEl || attendEl.value !== 'no') return;
+  document.querySelectorAll('.attending-only [name]').forEach(function (field) {
+    event.formData.set(field.name, '');
+  });
+});
+
 // Yes/No toggle with bounce on click
 document.querySelectorAll('.yn-toggle').forEach(function (toggle) {
   var hidden = document.getElementById(toggle.getAttribute('data-toggle'));

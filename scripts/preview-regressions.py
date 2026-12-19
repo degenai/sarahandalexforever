@@ -179,6 +179,21 @@ def run(browser):
         return s
     case('AJAX attending success',success)
     case('AJAX decline success',lambda h:success(h,'no'))
+    def decline_after_answers(h,native=False):
+        # A guest fills in the attending answers, then declines: none of those answers may be sent, the keys stay.
+        p=h.open();fill(p,'yes');p.locator('#rsvp-diet').fill('Fixture allergy');p.locator('#rsvp-song').fill('Fixture song')
+        p.locator('.yn-btn.no').click();p.locator('#rsvp-submit').click();p.wait_for_timeout(250)
+        assert len(h.posts)==(2 if native else 1),h.posts
+        for post in h.posts:
+            body=(post['body'] or '').replace('+',' ')
+            for stale in ('Fixture One','Fixture allergy','Fixture song','name="party_size"\r\n\r\n2','party_size=2'):
+                assert stale not in body,(stale,post)
+            assert 'guest_names' in body and 'party_size' in body,post
+        if not native:
+            s=state(p); assert s['success'] and s['message']=='THANK YOU',s
+        return {'fixture_posts':len(h.posts),'types':[x['type'] for x in h.posts]}
+    case('decline sends no stale guest answers',decline_after_answers)
+    case('decline sends no stale guest answers through the CAPTCHA fallback',lambda h:decline_after_answers(h,True),mode='captcha')
     for method in ('getItem','setItem'):
         case('F05 verified AJAX blocked '+method,success,init=f"Storage.prototype.{method}=()=>{{throw new DOMException('fixture','SecurityError')}};")
     def reload_again(h):
