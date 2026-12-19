@@ -374,6 +374,23 @@ a:focus-visible, button:focus-visible {
 /* iOS Safari zooms the page into any focused field under 16px. Only touch devices pay for it. */
 @media (hover: none) and (pointer: coarse) {
   .pixel-input, .pixel-textarea, .pixel-select { font-size: 16px; }
+  /* What a guest types is set in the phone's own font: at 16px the pixel font shows about a dozen characters,
+     so an email address ran out of the field. Labels, buttons and the examples keep the pixel font. */
+  .pixel-input, .pixel-textarea {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: 0;
+  }
+  /* The example text is not what iOS measures, so it stays small enough to read whole inside the field.
+     An input's example keeps the typed line's height (16px x 1.6) so it sits where typed text will. */
+  .pixel-input::placeholder, .pixel-textarea::placeholder { font-family: 'Press Start 2P', monospace; font-size: 8px; letter-spacing: 0; }
+  .pixel-input::placeholder { line-height: 25.6px; }
+  .pixel-textarea::placeholder { line-height: 1.8; }
+}
+/* On a phone the card gives its side padding to the fields (a long email has to fit one),
+   and two answers in the pixel font do not fit side by side: one per row. */
+@media (max-width: 480px) {
+  .form-card { padding: 32px 16px; }
+  .yn-toggle { grid-template-columns: 1fr; }
 }
 .rsvp-intro a { color: var(--gold); }
 .success-state:focus { outline: none; }
