@@ -21,9 +21,23 @@ html, body {
   width: 100%;
   min-height: 100%;
   background: var(--sky);
-  font-family: 'Press Start 2P', monospace;
+  font-family: 'Press Start 2P', 'Pixel Standin', monospace;
   overflow-x: hidden;
   color: var(--parchment);
+}
+
+/* ── Pixel font stand-in ── Press Start 2P is one em wide per letter in a one-em line box. Until it
+   arrives, text is set in a system monospace stretched to those same measures, so no line re-wraps and
+   nothing on the page moves when the real font swaps in. Where none of these is installed the plain
+   monospace is used, as before. Letters, digits and plain punctuation only: a heart or a star the pixel
+   font lacks must keep coming from the plain monospace at its normal size. */
+@font-face {
+  font-family: 'Pixel Standin';
+  src: local('Courier New'), local('CourierNewPSMT'), local('Droid Sans Mono'), local('Cutive Mono'),
+       local('Menlo'), local('Menlo-Regular'), local('DejaVu Sans Mono'), local('Liberation Mono');
+  unicode-range: U+0020-007E;
+  size-adjust: 166.67%;
+  ascent-override: 60%; descent-override: 0%; line-gap-override: 0%;
 }
 
 /* ── Sky ── */
@@ -137,7 +151,7 @@ a:focus-visible, button:focus-visible {
   flex-wrap: wrap;
 }
 .cal-btn {
-  font-family: 'Press Start 2P', monospace;
+  font-family: 'Press Start 2P', 'Pixel Standin', monospace;
   font-size: 7px;
   letter-spacing: 2px;
   color: var(--parchment);
@@ -249,7 +263,7 @@ a:focus-visible, button:focus-visible {
 .pixel-input,
 .pixel-textarea,
 .pixel-select {
-  font-family: 'Press Start 2P', monospace;
+  font-family: 'Press Start 2P', 'Pixel Standin', monospace;
   font-size: 9px;
   color: var(--parchment);
   background: #040210;
@@ -299,7 +313,7 @@ a:focus-visible, button:focus-visible {
   gap: 12px;
 }
 .yn-btn {
-  font-family: 'Press Start 2P', monospace;
+  font-family: 'Press Start 2P', 'Pixel Standin', monospace;
   font-size: 9px;
   letter-spacing: 2px;
   color: var(--parchment);
@@ -333,7 +347,7 @@ a:focus-visible, button:focus-visible {
 }
 
 .pixel-submit {
-  font-family: 'Press Start 2P', monospace;
+  font-family: 'Press Start 2P', 'Pixel Standin', monospace;
   font-size: 11px;
   letter-spacing: 4px;
   color: var(--gold);
@@ -399,7 +413,7 @@ a:focus-visible, button:focus-visible {
   }
   /* The example text is not what iOS measures, so it stays small enough to read whole inside the field.
      An input's example keeps the typed line's height (16px x 1.6) so it sits where typed text will. */
-  .pixel-input::placeholder, .pixel-textarea::placeholder { font-family: 'Press Start 2P', monospace; font-size: 8px; letter-spacing: 0; }
+  .pixel-input::placeholder, .pixel-textarea::placeholder { font-family: 'Press Start 2P', 'Pixel Standin', monospace; font-size: 8px; letter-spacing: 0; }
   .pixel-input::placeholder { line-height: 25.6px; }
   .pixel-textarea::placeholder { line-height: 1.8; }
 }
