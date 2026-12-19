@@ -27,8 +27,12 @@ html, body {
 }
 
 /* ── Sky ── */
+/* One height that ignores a phone's address bar (100lvh; 100vh where lvh is unknown), so the sky and
+   the stars placed inside it stay put when the bar hides or shows at the end of a scroll. */
 #sky {
-  position: fixed; inset: 0; z-index: 0;
+  position: fixed; top: 0; left: 0; width: 100%;
+  height: 100vh; height: 100lvh;
+  overflow: hidden; z-index: 0;
   background:
     radial-gradient(ellipse 90% 55% at 50% -5%,  #1d1450 0%, transparent 65%),
     radial-gradient(ellipse 45% 35% at 78%  8%,  #2e1860 0%, transparent 50%),
@@ -37,7 +41,7 @@ html, body {
 
 /* ── Stars ── */
 .star {
-  position: fixed;
+  position: absolute;
   background: #fdf8ee;
   animation: twinkle var(--d) ease-in-out infinite var(--dl);
 }
@@ -308,7 +312,7 @@ a:focus-visible, button:focus-visible {
   text-shadow: 1px 1px 0 #14532d;
 }
 .yn-btn.active.no {
-  color: var(--heart);
+  color: #fca5a5; /* the heart red reads 3.9:1 on wood; this is 9.9:1 and the glow keeps the red */
   box-shadow:
     inset  2px  2px 0 var(--wood-hi),
     inset -2px -2px 0 #0a0500,
@@ -375,8 +379,9 @@ a:focus-visible, button:focus-visible {
 @media (hover: none) and (pointer: coarse) {
   .pixel-input, .pixel-textarea, .pixel-select { font-size: 16px; }
   /* What a guest types is set in the phone's own font: at 16px the pixel font shows about a dozen characters,
-     so an email address ran out of the field. Labels, buttons and the examples keep the pixel font. */
-  .pixel-input, .pixel-textarea {
+     so an email address ran out of the field. The party-size list matches them. Labels, buttons and the
+     examples keep the pixel font. */
+  .pixel-input, .pixel-textarea, .pixel-select {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     letter-spacing: 0;
   }
